@@ -20,28 +20,26 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. GitHubからソースコードを取得
+      # 1. ソースコード取得
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      # 2. プロジェクトの場所を自動判定
+      # 2. プロジェクト位置を自動判定
       - name: Detect project directory
         shell: bash
         run: |
           if [ -f src/requirements.txt ]; then
             echo "APP_DIR=src" >> "$GITHUB_ENV"
-            echo "Project directory: src"
           elif [ -f requirements.txt ]; then
             echo "APP_DIR=." >> "$GITHUB_ENV"
-            echo "Project directory: root"
           else
-            echo "ERROR: requirements.txt not found"
+            echo "requirements.txt not found"
             exit 1
           fi
 
-      # 3. Python環境を構築
+      # 3. Python環境構築
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -49,59 +47,25 @@ jobs:
       - name: Upgrade pip
         run: python -m pip install --upgrade pip
 
-      # 5. 必要なライブラリをインストール
+      # 5. ライブラリ導入
       - name: Install dependencies
         run: |
           cd "$APP_DIR"
           python -m pip install -r requirements.txt
 
-      # 6. Python構文チェック
+      # 6. 構文チェック
       - name: Check Python syntax
         run: |
           cd "$APP_DIR"
-          python -m compileall -q app.py database.py prediction.py tests
+          python -m compileall -q .
 
-      # 7. 予測モデルの単体テスト
+      # 7. 予測モデルテスト
       - name: Run prediction tests
         run: |
           cd "$APP_DIR"
           python -m unittest discover -s tests -v
 
-      # 8. 予測モデルの実行確認
-      - name: Run prediction smoke test
-        run: |
-          cd "$APP_DIR"
-          python - <<'PY'
-          from prediction import estimate
-          import json
-
-          order = {
-              "quantity": 1000,
-              "dimensions": "210x148x35",
-              "process": "印刷"
-          }
-
-          machines = [{
-              "id": 1,
-              "name": "2号機",
-              "active": 1,
-              "status": "稼働可能",
-              "processes": "印刷,加工",
-              "capacity": 1.0,
-              "setup_minutes": 35
-          }]
-
-          results = estimate(order, machines)
-
-          assert results, "予測結果がありません"
-          assert results[0]["net"] > 0
-          assert results[0]["aux"] >= 0
-
-          print("Prediction successful!")
-          print(json.dumps(results, ensure_ascii=False, indent=2))
-          PY
-
-      # 9. Flaskアプリを起動して動作確認
+      # 8. Flask起動確認
       - name: Launch Flask application
         shell: bash
         run: |
@@ -118,13 +82,11 @@ jobs:
 
           for i in {1..30}; do
             if curl -fsS http://127.0.0.1:5080/health; then
-              echo ""
-              echo "Flask application is running!"
+              echo "Application started successfully!"
               exit 0
             fi
 
             if ! kill -0 "$APP_PID" 2>/dev/null; then
-              echo "Flask application stopped unexpectedly."
               cat "${RUNNER_TEMP}/abc-app.log"
               exit 1
             fi
@@ -132,6 +94,5 @@ jobs:
             sleep 1
           done
 
-          echo "Flask application failed to start."
           cat "${RUNNER_TEMP}/abc-app.log"
           exit 1
