@@ -1,0 +1,21 @@
+{% if table_orders %}
+<div class="table-wrap" id="orders-live" data-tick-url="{{ url_for('orders_progress_tick') }}" data-csrf-token="{{ csrf_token }}">
+<table>
+<thead><tr><th>注文番号</th><th>製品</th>{% if user.role!='customer' %}<th>発注者</th>{% endif %}<th>希望納期</th><th>機械</th><th>状態</th><th>進捗</th></tr></thead>
+<tbody>
+{% for o in table_orders %}
+<tr data-order-row="{{ o.id }}">
+<td><a class="text-link" href="{{ url_for('order_detail',order_id=o.id) }}">#{{ '%04d'|format(o.id) }}</a><small class="cell-sub">{{ o.created_at[:10] }}</small></td>
+<td><a class="table-primary" href="{{ url_for('order_detail',order_id=o.id) }}">{{ o.product }}</a><small class="cell-sub">{{ '{:,}'.format(o.quantity) }}個 · {{ o.process }}</small></td>
+{% if user.role!='customer' %}<td>{{ o.customer_name }}</td>{% endif %}
+<td>{{ o.requested_date }}</td><td data-order-machine>{{ o.machine_name or '—' }}</td>
+<td><span data-order-status class="status-pill status-{{ o.status|replace(' ','') }}">{{ o.status }}</span></td>
+<td><div class="progress-cell" data-progress-cell>{% if o.status=='製造中' %}<span data-order-progress>{{ o.progress }}%</span>{% else %}<span data-order-progress>—</span>{% endif %}<div><i data-order-progress-bar style="width:{% if o.status=='製造中' %}{{ o.progress }}{% else %}0{% endif %}%"></i></div></div></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state"><span>▤</span><h3>注文がありません</h3>{% if user.role=='customer' %}<p>注文を申請すると、ここに一覧表示されます。</p><a class="secondary-button" href="{{ url_for('new_order') }}">最初の注文を申請</a>{% else %}<p>取引先から注文申請があると、ここに表示されます。</p>{% endif %}</div>
+{% endif %}

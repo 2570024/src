@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section class="empty-state error-page"><span>{{ code }}</span><h1>{{ message }}</h1><p>必要な権限でログインしているかご確認ください。</p><a class="primary-button" href="{{ url_for('dashboard') }}">ダッシュボードへ</a></section>{% endblock %}

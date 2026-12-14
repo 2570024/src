@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b36"><title>{% block title %}ABC印刷｜工数・受注管理{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if user %}
+<header class="topbar"><a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">A</span><span>ABC PRINTING<small>工数・受注管理</small></span></a>
+  <div class="top-actions"><span class="user-chip">{{ user.name }} <b>{{ role_names[user.role] }}</b></span><form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="quiet-button" type="submit">ログアウト</button></form></div>
+</header>
+<div class="shell"><aside class="sidebar">
+  <div class="nav-label">WORKSPACE</div>
+  <a class="nav-link {% if page=='dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span>▦</span>ダッシュボード</a>
+  <a class="nav-link {% if page in ['orders','detail'] %}active{% endif %}" href="{{ url_for('order_list') }}"><span>▤</span>注文管理</a>
+  {% if user.role=='customer' %}<a class="nav-link" href="{{ url_for('new_order') }}"><span>＋</span>注文を申請</a>{% endif %}
+  {% if user.role in ['staff','admin'] %}<a class="nav-link {% if page=='predictions' %}active{% endif %}" href="{{ url_for('predictions_page') }}"><span>▥</span>工数予測・機械比較</a><a class="nav-link {% if page=='machines' %}active{% endif %}" href="{{ url_for('machines_page') }}"><span>⚙</span>機械マスター</a><a class="nav-link {% if page=='analytics' %}active{% endif %}" href="{{ url_for('analytics') }}"><span>⌁</span>工数分析</a>{% endif %}
+  <a class="nav-link {% if page=='notifications' %}active{% endif %}" href="{{ url_for('notifications_page') }}"><span>◉</span>通知{% if unread_notifications %}<i class="badge-count">{{ unread_notifications }}</i>{% endif %}</a>
+  <a class="nav-link {% if page=='account' %}active{% endif %}" href="{{ url_for('account_page') }}"><span>♙</span>パスワード変更</a>
+  {% if user.role=='admin' %}<div class="nav-label admin-label">ADMINISTRATION</div><a class="nav-link {% if page=='users' %}active{% endif %}" href="{{ url_for('users_page') }}"><span>♙</span>ユーザー管理</a><a class="nav-link {% if page=='audit' %}active{% endif %}" href="{{ url_for('audit_page') }}"><span>≡</span>操作ログ</a>{% endif %}
+  <div class="side-note"><strong>ABC 工場ポータル</strong><p>受注から納品まで、現場の情報をひとつに。</p><span>ローカル運用モード</span></div>
+</aside><main class="main-content">
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}<button type="button" onclick="this.parentElement.remove()">×</button></div>{% endfor %}</div>{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+<footer class="footer">ABC印刷 工数予測・受注管理 <span>ローカルデータベースを使用しています</span></footer>
+</main></div>
+{% else %}{% block standalone %}{% endblock %}{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body></html>

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}ログイン｜ABC印刷{% endblock %}
+{% block standalone %}
+<div class="login-screen"><div class="login-card"><div class="brand login-brand"><span class="brand-mark">A</span><span>ABC PRINTING<small>WORKFLOW PORTAL</small></span></div><p class="eyebrow">PRODUCTION CONTROL</p><h1>業務ポータルへ<br>ログイン</h1><p class="muted">アカウント情報を入力してください。</p>
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash error">{{ messages[-1][1] }}</div>{% endif %}{% endwith %}
+<form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label>メールアドレス<input type="email" name="email" autocomplete="username" required placeholder="name@company.jp"></label><label>パスワード<input type="password" name="password" autocomplete="current-password" required placeholder="パスワード"></label><button class="primary-button full" type="submit">ログイン <span>→</span></button></form>
+<p class="login-foot">スタンドアロン版・SQLiteローカル保存 · 初回は管理者セットアップを実施してください。</p></div></div>
+{% endblock %}
